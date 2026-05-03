@@ -247,7 +247,7 @@
   <button onclick="saveApiKey()">Save Key</button>
 </div>
 <div class="api-key-banner hidden" id="apiKeySet" style="background:#2A3A2A;">
-  <span class="api-key-set">✓ API Key saved — console ready</span>
+  <span class="api-key-set" id="apiKeyStatus">✓ API Key saved — console ready</span>
   <button onclick="clearApiKey()" style="background:transparent; color:var(--warm-grey); border:1px solid #555; font-size:10px;">Change Key</button>
 </div>
 
@@ -945,7 +945,7 @@
     const email     = document.getElementById('clientEmail').value.trim();
     const treatment = getSingle('treatment');
 
-    if (!getApiKey()) { showError('Please enter your Anthropic API key at the top of the page.'); return; }
+    if (!getApiKey()) { showError('⚠ API key required — enter your Anthropic API key in the bar at the top of the page, then try again.'); document.getElementById('apiKeyBanner').classList.remove('hidden'); document.getElementById('apiKeySet').classList.add('hidden'); window.scrollTo({top:0,behavior:\'smooth\'}); return; }
     if (!name)      { showError('Please enter the client name.'); return; }
     if (!treatment) { showError('Please select a treatment.'); return; }
 
@@ -1425,9 +1425,14 @@ Use client first name throughout.`;
   }
 
   // ── UTILS ──────────────────────────────────────────────────────────────────
-  // ── API KEY ────────────────────────────────────────────────────────────────
+  // ── API KEY — stored in memory + localStorage with fallback ───────────────
+  let _apiKey = '';
+
   function getApiKey() {
-    return localStorage.getItem('vn_api_key') || '';
+    if (_apiKey) return _apiKey;
+    // Try localStorage
+    try { _apiKey = localStorage.getItem('vn_api_key') || ''; } catch(e) { _apiKey = ''; }
+    return _apiKey;
   }
 
   function saveApiKey() {
@@ -1436,13 +1441,16 @@ Use client first name throughout.`;
       alert('That doesn\'t look right — your key should start with sk-ant-');
       return;
     }
-    localStorage.setItem('vn_api_key', key);
+    _apiKey = key;
+    try { localStorage.setItem('vn_api_key', key); } catch(e) {}
     document.getElementById('apiKeyBanner').classList.add('hidden');
     document.getElementById('apiKeySet').classList.remove('hidden');
+    document.getElementById('apiKeyStatus').textContent = '✓ API Key saved — console ready';
   }
 
   function clearApiKey() {
-    localStorage.removeItem('vn_api_key');
+    _apiKey = '';
+    try { localStorage.removeItem('vn_api_key'); } catch(e) {}
     document.getElementById('apiKeyInput').value = '';
     document.getElementById('apiKeyBanner').classList.remove('hidden');
     document.getElementById('apiKeySet').classList.add('hidden');
@@ -1450,10 +1458,14 @@ Use client first name throughout.`;
 
   // Check on load
   (function() {
-    if (getApiKey()) {
-      document.getElementById('apiKeyBanner').classList.add('hidden');
-      document.getElementById('apiKeySet').classList.remove('hidden');
-    }
+    try {
+      const stored = localStorage.getItem('vn_api_key');
+      if (stored && stored.startsWith('sk-ant')) {
+        _apiKey = stored;
+        document.getElementById('apiKeyBanner').classList.add('hidden');
+        document.getElementById('apiKeySet').classList.remove('hidden');
+      }
+    } catch(e) {}
   })();
 
   function showError(msg) { const e = document.getElementById('errorMsg'); e.textContent = msg; e.classList.add('visible'); }
