@@ -198,6 +198,27 @@
   .result-content { font-size: 13.5px; line-height: 1.85; color: var(--charcoal-light); white-space: pre-wrap; }
   .result-actions { padding: 10px 22px 14px; display: flex; gap: 8px; border-top: 1px solid var(--border); background: var(--cream); }
 
+  .api-key-banner {
+    background: var(--charcoal); color: var(--cream);
+    padding: 14px 24px; font-size: 12px;
+    display: flex; align-items: center; gap: 12px; flex-wrap: wrap;
+    justify-content: space-between;
+  }
+  .api-key-banner.hidden { display: none; }
+  .api-key-banner input {
+    flex: 1; min-width: 200px; background: #3A3A3A; border: 1px solid #555;
+    border-radius: 3px; padding: 7px 12px; color: var(--cream);
+    font-family: 'DM Sans', sans-serif; font-size: 12px; outline: none;
+  }
+  .api-key-banner input:focus { border-color: var(--accent); }
+  .api-key-banner button {
+    background: var(--accent); color: var(--charcoal); border: none;
+    border-radius: 3px; padding: 7px 16px; font-family: 'DM Sans', sans-serif;
+    font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase;
+    font-weight: 600; cursor: pointer; white-space: nowrap;
+  }
+  .api-key-set { font-size: 11px; color: var(--accent); letter-spacing: 0.1em; text-transform: uppercase; }
+
   @media (max-width: 600px) {
     header { padding: 18px 16px; }
     main { padding: 24px 14px; }
@@ -215,6 +236,20 @@
   </div>
   <div class="badge">Therapist Portal</div>
 </header>
+
+<!-- API KEY BANNER -->
+<div class="api-key-banner" id="apiKeyBanner">
+  <div>
+    <div style="font-weight:500; margin-bottom:3px;">API Key Required</div>
+    <div style="color:var(--warm-grey); font-size:11px;">Get yours free at <a href="https://console.anthropic.com" target="_blank" style="color:var(--accent-light);">console.anthropic.com</a> → API Keys</div>
+  </div>
+  <input type="password" id="apiKeyInput" placeholder="sk-ant-api03-..." autocomplete="off">
+  <button onclick="saveApiKey()">Save Key</button>
+</div>
+<div class="api-key-banner hidden" id="apiKeySet" style="background:#2A3A2A;">
+  <span class="api-key-set">✓ API Key saved — console ready</span>
+  <button onclick="clearApiKey()" style="background:transparent; color:var(--warm-grey); border:1px solid #555; font-size:10px;">Change Key</button>
+</div>
 
 <main>
 
@@ -910,6 +945,7 @@
     const email     = document.getElementById('clientEmail').value.trim();
     const treatment = getSingle('treatment');
 
+    if (!getApiKey()) { showError('Please enter your Anthropic API key at the top of the page.'); return; }
     if (!name)      { showError('Please enter the client name.'); return; }
     if (!treatment) { showError('Please select a treatment.'); return; }
 
@@ -1166,7 +1202,8 @@ Use client first name throughout.`;
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
-          'anthropic-dangerous-direct-browser-access': 'true'
+          'anthropic-dangerous-direct-browser-access': 'true',
+          'x-api-key': getApiKey()
         },
         body: JSON.stringify({
           model: 'claude-sonnet-4-20250514',
@@ -1278,7 +1315,7 @@ Use client first name throughout.`;
     try {
       const res = await fetch('https://api.anthropic.com/v1/messages', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json', 'anthropic-dangerous-direct-browser-access': 'true' },
+        headers: { 'Content-Type': 'application/json', 'anthropic-dangerous-direct-browser-access': 'true', 'x-api-key': getApiKey() },
         body: JSON.stringify({
           model: 'claude-sonnet-4-20250514',
           max_tokens: 256,
@@ -1366,7 +1403,7 @@ Use client first name throughout.`;
     try {
       const res = await fetch('https://api.anthropic.com/v1/messages', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json', 'anthropic-dangerous-direct-browser-access': 'true' },
+        headers: { 'Content-Type': 'application/json', 'anthropic-dangerous-direct-browser-access': 'true', 'x-api-key': getApiKey() },
         body: JSON.stringify({
           model: 'claude-sonnet-4-20250514',
           max_tokens: 512,
@@ -1388,6 +1425,37 @@ Use client first name throughout.`;
   }
 
   // ── UTILS ──────────────────────────────────────────────────────────────────
+  // ── API KEY ────────────────────────────────────────────────────────────────
+  function getApiKey() {
+    return localStorage.getItem('vn_api_key') || '';
+  }
+
+  function saveApiKey() {
+    const key = document.getElementById('apiKeyInput').value.trim();
+    if (!key.startsWith('sk-ant')) {
+      alert('That doesn\'t look right — your key should start with sk-ant-');
+      return;
+    }
+    localStorage.setItem('vn_api_key', key);
+    document.getElementById('apiKeyBanner').classList.add('hidden');
+    document.getElementById('apiKeySet').classList.remove('hidden');
+  }
+
+  function clearApiKey() {
+    localStorage.removeItem('vn_api_key');
+    document.getElementById('apiKeyInput').value = '';
+    document.getElementById('apiKeyBanner').classList.remove('hidden');
+    document.getElementById('apiKeySet').classList.add('hidden');
+  }
+
+  // Check on load
+  (function() {
+    if (getApiKey()) {
+      document.getElementById('apiKeyBanner').classList.add('hidden');
+      document.getElementById('apiKeySet').classList.remove('hidden');
+    }
+  })();
+
   function showError(msg) { const e = document.getElementById('errorMsg'); e.textContent = msg; e.classList.add('visible'); }
   function hideError()    { document.getElementById('errorMsg').classList.remove('visible'); }
 </script>
