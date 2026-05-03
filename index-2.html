@@ -1,0 +1,1395 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Verve Noosa — Client Console</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --cream: #F5F0E8;
+    --cream-dark: #EDE6D6;
+    --charcoal: #2C2C2C;
+    --charcoal-light: #4A4A4A;
+    --warm-grey: #8A8480;
+    --accent: #C4A882;
+    --accent-light: #D9C4A8;
+    --white: #FDFBF7;
+    --border: #DDD5C4;
+    --success: #6B8C6B;
+    --error: #A06060;
+    --meder: #7A9BAF;
+    --meder-bg: #EDF3F6;
+    --lari: #9B7AAF;
+    --lari-bg: #F3EDF6;
+    --glowe: #AF8B7A;
+    --glowe-bg: #F6F0ED;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--cream);
+    color: var(--charcoal);
+    min-height: 100vh;
+    font-size: 14px;
+    line-height: 1.6;
+  }
+  header {
+    background: var(--charcoal);
+    color: var(--cream);
+    padding: 24px 40px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .logo { font-family: 'Cormorant Garamond', serif; font-size: 24px; font-weight: 300; letter-spacing: 0.12em; text-transform: uppercase; }
+  .logo span { color: var(--accent); }
+  .header-sub { font-size: 10px; letter-spacing: 0.2em; text-transform: uppercase; color: var(--warm-grey); margin-top: 3px; }
+  .badge { background: var(--accent); color: var(--charcoal); font-size: 10px; letter-spacing: 0.15em; text-transform: uppercase; padding: 5px 12px; border-radius: 2px; font-weight: 500; }
+  main { max-width: 900px; margin: 0 auto; padding: 40px 24px; }
+  .section-label { font-size: 10px; letter-spacing: 0.25em; text-transform: uppercase; color: var(--warm-grey); margin-bottom: 16px; display: flex; align-items: center; gap: 12px; }
+  .section-label::after { content: ''; flex: 1; height: 1px; background: var(--border); }
+  .card { background: var(--white); border: 1px solid var(--border); border-radius: 4px; padding: 28px; margin-bottom: 20px; }
+  .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+  .form-group { display: flex; flex-direction: column; gap: 9px; }
+  .form-group.full { grid-column: 1 / -1; }
+  .field-label { font-size: 10px; letter-spacing: 0.15em; text-transform: uppercase; color: var(--warm-grey); font-weight: 500; }
+  input[type="text"], input[type="email"], textarea {
+    background: var(--cream); border: 1px solid var(--border); border-radius: 3px;
+    padding: 10px 14px; font-family: 'DM Sans', sans-serif; font-size: 14px;
+    color: var(--charcoal); outline: none; transition: border-color 0.2s; width: 100%;
+  }
+  input:focus, textarea:focus { border-color: var(--accent); }
+  textarea { resize: vertical; min-height: 72px; }
+
+  /* BRAND SECTION HEADERS */
+  .brand-header {
+    display: flex; align-items: center; gap: 10px;
+    margin-bottom: 10px; margin-top: 4px;
+  }
+  .brand-pill {
+    font-size: 10px; letter-spacing: 0.12em; text-transform: uppercase;
+    font-weight: 600; padding: 3px 10px; border-radius: 20px;
+  }
+  .brand-pill.meder { background: var(--meder-bg); color: var(--meder); }
+  .brand-pill.lari { background: var(--lari-bg); color: var(--lari); }
+  .brand-pill.glowe { background: var(--glowe-bg); color: var(--glowe); }
+  .brand-rule { flex: 1; height: 1px; background: var(--border); }
+
+  .chip-group { display: flex; flex-wrap: wrap; gap: 7px; }
+  .chip {
+    display: inline-flex; align-items: center; gap: 5px;
+    background: var(--cream); border: 1px solid var(--border);
+    border-radius: 20px; padding: 5px 13px; font-size: 12px;
+    cursor: pointer; transition: all 0.15s; user-select: none; color: var(--charcoal-light);
+  }
+  .chip:hover { border-color: var(--accent); color: var(--charcoal); }
+
+  /* single select - gold when active */
+  .chip.single.active { background: var(--accent); border-color: var(--accent); color: var(--charcoal); font-weight: 500; }
+
+  /* multi select - charcoal when active */
+  .chip.multi.active { background: var(--charcoal); border-color: var(--charcoal); color: var(--cream); }
+
+  /* branded multi chips */
+  .chip.meder.active { background: var(--meder); border-color: var(--meder); color: #fff; }
+  .chip.lari.active { background: var(--lari); border-color: var(--lari); color: #fff; }
+  .chip.glowe.active { background: var(--glowe); border-color: var(--glowe); color: #fff; }
+  .lari-protocol-banner {
+    display: none; margin-top: 12px;
+    background: var(--lari-bg); border: 1px solid var(--lari);
+    border-radius: 3px; padding: 12px 16px;
+    font-size: 12px; color: var(--lari); line-height: 1.6;
+  }
+  .lari-protocol-banner strong { display: block; margin-bottom: 4px; font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase; }
+  .lari-protocol-banner.visible { display: block; }
+
+  .chip.meder { border-color: var(--meder-bg); }
+  .chip.lari { border-color: var(--lari-bg); }
+  .chip.glowe { border-color: var(--glowe-bg); }
+
+  .upload-zone {
+    border: 2px dashed var(--border); border-radius: 4px; padding: 28px;
+    text-align: center; cursor: pointer; transition: all 0.2s; background: var(--cream); position: relative;
+  }
+  .upload-zone:hover { border-color: var(--accent); }
+  .upload-zone input[type="file"] { position: absolute; inset: 0; opacity: 0; cursor: pointer; width: 100%; height: 100%; }
+  .upload-text { font-size: 13px; color: var(--warm-grey); }
+  .upload-text strong { color: var(--charcoal); }
+  .upload-filename { margin-top: 8px; font-size: 12px; color: var(--success); font-weight: 500; }
+
+  .btn-generate {
+    display: flex; align-items: center; justify-content: center; gap: 10px;
+    width: 100%; padding: 16px; background: var(--charcoal); color: var(--cream);
+    border: none; border-radius: 3px; font-family: 'DM Sans', sans-serif;
+    font-size: 12px; letter-spacing: 0.15em; text-transform: uppercase;
+    font-weight: 500; cursor: pointer; transition: background 0.2s; margin-top: 4px;
+  }
+  .btn-generate:hover { background: #1a1a1a; }
+  .btn-generate:disabled { opacity: 0.45; cursor: not-allowed; }
+
+  .btn-copy {
+    background: transparent; border: 1px solid var(--border); color: var(--charcoal-light);
+    border-radius: 3px; padding: 7px 14px; font-family: 'DM Sans', sans-serif;
+    font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase; cursor: pointer; transition: all 0.15s;
+  }
+  .btn-copy:hover { border-color: var(--accent); color: var(--charcoal); }
+  .btn-send {
+    display: inline-flex; align-items: center; gap: 5px;
+    background: var(--charcoal); color: var(--cream); border: none; border-radius: 3px;
+    padding: 7px 14px; font-family: 'DM Sans', sans-serif;
+    font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase; cursor: pointer; transition: opacity 0.15s;
+  }
+  .btn-send:hover { opacity: 0.8; }
+  .send-row {
+    display: none; align-items: center; gap: 8px;
+    padding: 10px 22px 14px; border-top: 1px solid var(--border); background: var(--cream-dark);
+    flex-wrap: wrap;
+  }
+  .send-row.visible { display: flex; }
+  .send-row input {
+    flex: 1; min-width: 180px; background: var(--white); border: 1px solid var(--border);
+    border-radius: 3px; padding: 7px 12px; font-family: 'DM Sans', sans-serif;
+    font-size: 13px; color: var(--charcoal); outline: none;
+  }
+  .send-row input:focus { border-color: var(--accent); }
+  .send-status { font-size: 12px; color: var(--success); font-weight: 500; }
+
+  .btn-reset {
+    display: flex; align-items: center; justify-content: center; gap: 8px;
+    width: 100%; padding: 13px; background: transparent; color: var(--warm-grey);
+    border: 1px solid var(--border); border-radius: 3px; font-family: 'DM Sans', sans-serif;
+    font-size: 12px; letter-spacing: 0.12em; text-transform: uppercase;
+    cursor: pointer; transition: all 0.2s; margin-top: 10px;
+  }
+  .btn-reset:hover { border-color: var(--charcoal); color: var(--charcoal); }
+  .btn-calendar {
+    display: inline-flex; align-items: center; gap: 6px;
+    background: var(--success); color: #fff; border: none; border-radius: 3px;
+    padding: 10px 18px; font-family: 'DM Sans', sans-serif;
+    font-size: 12px; letter-spacing: 0.1em; text-transform: uppercase;
+    font-weight: 500; cursor: pointer; transition: opacity 0.2s; white-space: nowrap;
+  }
+  .btn-calendar:hover { opacity: 0.85; }
+  .btn-calendar:disabled { opacity: 0.45; cursor: not-allowed; }
+
+  .loading-state { display: none; text-align: center; padding: 48px 24px; }
+  .loading-state.visible { display: block; }
+  .spinner { width: 34px; height: 34px; border: 2px solid var(--border); border-top-color: var(--accent); border-radius: 50%; animation: spin 0.8s linear infinite; margin: 0 auto 16px; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .loading-text { font-family: 'Cormorant Garamond', serif; font-size: 19px; color: var(--warm-grey); font-style: italic; }
+  .dots { margin-top: 10px; }
+  .dot { display: inline-block; width: 5px; height: 5px; background: var(--accent); border-radius: 50%; margin: 0 3px; animation: pulse 1.2s ease-in-out infinite; }
+  .dot:nth-child(2) { animation-delay: 0.2s; }
+  .dot:nth-child(3) { animation-delay: 0.4s; }
+  @keyframes pulse { 0%,100%{opacity:0.3;transform:scale(0.8)} 50%{opacity:1;transform:scale(1)} }
+
+  .error-msg { background: #fdf0f0; border: 1px solid #ddb8b8; border-radius: 3px; padding: 13px 16px; color: var(--error); font-size: 13px; display: none; margin-top: 12px; }
+  .error-msg.visible { display: block; }
+
+  .results-section { display: none; }
+  .results-section.visible { display: block; }
+  .divider { height: 1px; background: var(--border); margin: 36px 0; }
+  .result-block { background: var(--white); border: 1px solid var(--border); border-radius: 4px; margin-bottom: 18px; overflow: hidden; }
+  .result-header { background: var(--charcoal); color: var(--cream); padding: 13px 22px; display: flex; align-items: center; justify-content: space-between; }
+  .result-header h3 { font-family: 'Cormorant Garamond', serif; font-size: 17px; font-weight: 400; letter-spacing: 0.04em; }
+  .result-tag { font-size: 10px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--accent-light); }
+  .result-body { padding: 22px; }
+  .result-content { font-size: 13.5px; line-height: 1.85; color: var(--charcoal-light); white-space: pre-wrap; }
+  .result-actions { padding: 10px 22px 14px; display: flex; gap: 8px; border-top: 1px solid var(--border); background: var(--cream); }
+
+  @media (max-width: 600px) {
+    header { padding: 18px 16px; }
+    main { padding: 24px 14px; }
+    .form-grid { grid-template-columns: 1fr; }
+    .card { padding: 18px; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div>
+    <div class="logo">Verve <span>Noosa</span></div>
+    <div class="header-sub">Client Intelligence Console</div>
+  </div>
+  <div class="badge">Therapist Portal</div>
+</header>
+
+<main>
+
+  <!-- 01 CLIENT DETAILS -->
+  <div class="section-label">01 — Client Details</div>
+  <div class="card">
+    <div class="form-grid">
+      <div class="form-group">
+        <div class="field-label">Client First Name *</div>
+        <input type="text" id="clientName" placeholder="e.g. Sarah">
+      </div>
+      <div class="form-group">
+        <div class="field-label">Client Email</div>
+        <input type="email" id="clientEmail" placeholder="sarah@email.com">
+      </div>
+      <div class="form-group full">
+        <div class="field-label">Treatment Received Today *</div>
+        <div class="chip-group">
+          <div class="chip single" data-group="treatment">HydraFacial</div>
+          <div class="chip single" data-group="treatment">Dermapen Microneedling</div>
+          <div class="chip single" data-group="treatment">No-Downtime Peel</div>
+          <div class="chip single" data-group="treatment">Larimedical Peel</div>
+          <div class="chip single" data-group="treatment">LED Skin Treatment</div>
+          <div class="chip single" data-group="treatment">Bespoke Skin Treatment</div>
+          <div class="chip single" data-group="treatment">Skin Consultation Only</div>
+          <div class="chip single" data-group="treatment">Lash Lift</div>
+          <div class="chip single" data-group="treatment">Korean Lash Lift</div>
+          <div class="chip single" data-group="treatment">Cosmetic Tattoo Consultation</div>
+          <div class="chip single" data-group="treatment">Cosmetic Tattooing</div>
+          <div class="chip single" data-group="treatment">Threading</div>
+          <div class="chip single" data-group="treatment">Sugaring</div>
+          <div class="chip single" data-group="treatment">Injectables Consult</div>
+          <div class="chip single" data-group="treatment">Multiple Treatments</div>
+        </div>
+      </div>
+      <div class="form-group full">
+        <div class="field-label">Skin Type</div>
+        <div class="chip-group">
+          <div class="chip single" data-group="skinType">Normal</div>
+          <div class="chip single" data-group="skinType">Dry</div>
+          <div class="chip single" data-group="skinType">Oily</div>
+          <div class="chip single" data-group="skinType">Combination</div>
+          <div class="chip single" data-group="skinType">Sensitive</div>
+          <div class="chip single" data-group="skinType">Dehydrated</div>
+          <div class="chip single" data-group="skinType">Mature / Ageing</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 02 SKIN SURVEY -->
+  <div class="section-label" id="skinSurveyLabel">02 — Skin Survey</div>
+  <div class="card" id="skinSurveyCard">
+    <div class="form-grid">
+
+      <div class="form-group full">
+        <div class="field-label">Primary Concerns — select all that apply</div>
+        <div class="chip-group">
+          <div class="chip multi">Acne &amp; breakouts</div>
+          <div class="chip multi">Pigmentation</div>
+          <div class="chip multi">Fine lines &amp; wrinkles</div>
+          <div class="chip multi">Dehydration</div>
+          <div class="chip multi">Redness &amp; rosacea</div>
+          <div class="chip multi">Uneven texture</div>
+          <div class="chip multi">Dullness</div>
+          <div class="chip multi">Enlarged pores</div>
+          <div class="chip multi">Scarring</div>
+          <div class="chip multi">Loss of firmness</div>
+          <div class="chip multi">Sun damage</div>
+          <div class="chip multi">Sensitivity</div>
+          <div class="chip multi">Blackheads</div>
+          <div class="chip multi">Hormonal skin</div>
+          <div class="chip multi">Dark circles</div>
+        </div>
+      </div>
+
+      <div class="form-group full">
+        <div class="field-label">Current Home Routine</div>
+        <div class="chip-group">
+          <div class="chip single" data-group="routine">None at all</div>
+          <div class="chip single" data-group="routine">Cleanser only</div>
+          <div class="chip single" data-group="routine">Cleanser + moisturiser</div>
+          <div class="chip single" data-group="routine">Basic routine (3 steps)</div>
+          <div class="chip single" data-group="routine">Full routine with actives</div>
+          <div class="chip single" data-group="routine">Professional prescriptive routine</div>
+        </div>
+      </div>
+
+      <div class="form-group full">
+        <div class="field-label">SPF Use</div>
+        <div class="chip-group">
+          <div class="chip single" data-group="spf">Daily — never skips</div>
+          <div class="chip single" data-group="spf">Most days</div>
+          <div class="chip single" data-group="spf">Only outdoors / beach</div>
+          <div class="chip single" data-group="spf">Rarely</div>
+          <div class="chip single" data-group="spf">Never</div>
+        </div>
+      </div>
+
+      <div class="form-group full">
+        <div class="field-label">Water Intake</div>
+        <div class="chip-group">
+          <div class="chip single" data-group="water">2L+ daily</div>
+          <div class="chip single" data-group="water">1–2L daily</div>
+          <div class="chip single" data-group="water">Under 1L daily</div>
+        </div>
+      </div>
+
+      <div class="form-group full">
+        <div class="field-label">Diet — select all relevant</div>
+        <div class="chip-group">
+          <div class="chip multi">Balanced / wholefood</div>
+          <div class="chip multi">High sugar</div>
+          <div class="chip multi">High dairy</div>
+          <div class="chip multi">Plant-based / vegan</div>
+          <div class="chip multi">Gluten-free</div>
+          <div class="chip multi">High caffeine</div>
+          <div class="chip multi">Regular alcohol</div>
+          <div class="chip multi">Gut / digestive issues</div>
+        </div>
+      </div>
+
+      <div class="form-group full">
+        <div class="field-label">Lifestyle Factors — select all relevant</div>
+        <div class="chip-group">
+          <div class="chip multi">High stress</div>
+          <div class="chip multi">Poor sleep</div>
+          <div class="chip multi">Smoker</div>
+          <div class="chip multi">Regular exercise</div>
+          <div class="chip multi">Works outdoors</div>
+          <div class="chip multi">Air conditioning all day</div>
+          <div class="chip multi">Travels frequently</div>
+          <div class="chip multi">Pregnant / breastfeeding</div>
+          <div class="chip multi">Menopausal / perimenopausal</div>
+          <div class="chip multi">On contraceptive pill</div>
+          <div class="chip multi">On medications (note below)</div>
+        </div>
+      </div>
+
+      <div class="form-group full">
+        <div class="field-label">Allergies / Sensitivities</div>
+        <div class="chip-group">
+          <div class="chip multi">Fragrance</div>
+          <div class="chip multi">Niacinamide</div>
+          <div class="chip multi">Retinol</div>
+          <div class="chip multi">AHAs / BHAs</div>
+          <div class="chip multi">Latex</div>
+          <div class="chip multi">Nuts / essential oils</div>
+          <div class="chip multi">None known</div>
+        </div>
+      </div>
+
+      <div class="form-group full">
+        <div class="field-label">Previous Professional Treatments</div>
+        <div class="chip-group">
+          <div class="chip multi">IPL / laser</div>
+          <div class="chip multi">Chemical peels</div>
+          <div class="chip multi">HydraFacial</div>
+          <div class="chip multi">Microneedling</div>
+          <div class="chip multi">Anti-wrinkle injectables</div>
+          <div class="chip multi">Filler injectables</div>
+          <div class="chip multi">Regular facials</div>
+          <div class="chip multi">Cosmetic surgery</div>
+          <div class="chip multi">None previously</div>
+        </div>
+      </div>
+
+      <div class="form-group full">
+        <div class="field-label">Client Goals — select all mentioned</div>
+        <div class="chip-group">
+          <div class="chip multi">Clear skin / no breakouts</div>
+          <div class="chip multi">Even skin tone</div>
+          <div class="chip multi">Glass skin / radiance</div>
+          <div class="chip multi">Anti-ageing</div>
+          <div class="chip multi">Tighten &amp; firm</div>
+          <div class="chip multi">Reduce scarring</div>
+          <div class="chip multi">Plump &amp; hydrate</div>
+          <div class="chip multi">Minimise pores</div>
+          <div class="chip multi">Reduce redness</div>
+          <div class="chip multi">Event / wedding prep</div>
+          <div class="chip multi">General maintenance</div>
+          <div class="chip multi">Learn a proper routine</div>
+        </div>
+      </div>
+
+      <div class="form-group full">
+        <div class="field-label">Additional Goal Notes</div>
+        <textarea id="goalNotes" placeholder="e.g. Wedding in 4 months, wants confidence without makeup..."></textarea>
+      </div>
+
+      <div class="form-group full">
+        <div class="field-label">Home Care Budget (per month)</div>
+        <div class="chip-group">
+          <div class="chip single" data-group="budget">$50–$100</div>
+          <div class="chip single" data-group="budget">$100–$200</div>
+          <div class="chip single" data-group="budget">$200–$300</div>
+          <div class="chip single" data-group="budget">$300+</div>
+          <div class="chip single" data-group="budget">Flexible / not discussed</div>
+        </div>
+      </div>
+
+      <div class="form-group full">
+        <div class="field-label">Recommended Follow-Up Timeline</div>
+        <div class="chip-group">
+          <div class="chip single" data-group="followUp">2 weeks</div>
+          <div class="chip single" data-group="followUp">4 weeks</div>
+          <div class="chip single" data-group="followUp">6 weeks</div>
+          <div class="chip single" data-group="followUp">8 weeks</div>
+          <div class="chip single" data-group="followUp">3 months</div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- 03 THERAPIST RECOMMENDATIONS -->
+  <div class="section-label" id="therapistLabel">03 — Therapist Recommendations</div>
+  <div class="card" id="therapistCard">
+    <div class="form-grid">
+
+      <div class="form-group full">
+        <div class="field-label">Recommended In-Clinic Plan</div>
+        <div class="chip-group">
+          <div class="chip multi">HydraFacial — series of 3</div>
+          <div class="chip multi">HydraFacial — series of 6</div>
+          <div class="chip multi">Dermapen — series of 3</div>
+          <div class="chip multi">Dermapen — series of 6</div>
+          <div class="chip multi">Larimedical Peel — single session</div>
+          <div class="chip multi">Larimedical Peel — series of 3</div>
+          <div class="chip multi">Larimedical Peel — series of 6</div>
+          <div class="chip multi">Monthly no-downtime peel</div>
+          <div class="chip multi">LED add-on each visit</div>
+          <div class="chip multi">Quarterly maintenance facial</div>
+          <div class="chip multi">Injectables referral</div>
+          <div class="chip multi">Skin consult review in 6 weeks</div>
+          <div class="chip multi">Combination approach</div>
+        </div>
+      </div>
+
+      <!-- HOME CARE: THE GLOWE CO -->
+      <div class="form-group full">
+        <div class="field-label">Recommended Home Care Products</div>
+
+        <div class="brand-header">
+          <div class="brand-pill glowe">The Glowe Co</div>
+          <div class="brand-rule"></div>
+        </div>
+        <div class="chip-group" style="margin-bottom: 14px;">
+          <div class="chip multi glowe">Rewind Elixir</div>
+          <div class="chip multi glowe">Dewy Drops</div>
+          <div class="chip multi glowe">Glow Mist</div>
+          <div class="chip multi glowe">Glow Melt</div>
+          <div class="chip multi glowe">Signature Elixir</div>
+        </div>
+
+        <!-- HOME CARE: MEDER -->
+        <div class="brand-header">
+          <div class="brand-pill meder">Meder Beauty</div>
+          <div class="brand-rule"></div>
+        </div>
+        <div class="chip-group" style="margin-bottom: 14px;">
+          <div class="chip multi meder">Net-Apax Cleansing Mask</div>
+          <div class="chip multi meder">Energy-Net Cleanser</div>
+          <div class="chip multi meder">Enzy-Peel Exfoliating Mask</div>
+          <div class="chip multi meder">Eu-Seb Active Serum</div>
+          <div class="chip multi meder">Eu-Seb Mask</div>
+          <div class="chip multi meder">Red-Apax Anti-Redness Serum</div>
+          <div class="chip multi meder">Red-Apax Mask</div>
+          <div class="chip multi meder">Soin-Apax Calming Serum</div>
+          <div class="chip multi meder">Energy-Soin Antioxidant Serum</div>
+          <div class="chip multi meder">Myo-Fix Anti-Wrinkle Concentrate</div>
+          <div class="chip multi meder">Arma-Lift Anti-Age Mask</div>
+          <div class="chip multi meder">Arma-Derm Cream</div>
+          <div class="chip multi meder">Circa-Night Cream</div>
+          <div class="chip multi meder">Equa-Derm Moisturiser (oily)</div>
+          <div class="chip multi meder">Lumino-Derm Brightening Cream</div>
+          <div class="chip multi meder">Derma-Fill Moisturiser</div>
+          <div class="chip multi meder">Hydra-Fill Mask</div>
+          <div class="chip multi meder">Lipo-Oval Sculpting Mask</div>
+          <div class="chip multi meder">Blepharo-Rich Eye Cream</div>
+          <div class="chip multi meder">Blepharo-Light Eye Cream</div>
+        </div>
+
+        <!-- HOME CARE: LARIMEDICAL -->
+        <div class="brand-header">
+          <div class="brand-pill lari">Larimedical</div>
+          <div class="brand-rule"></div>
+        </div>
+        <div class="chip-group" id="lariChipGroup">
+          <div class="chip multi lari">Larimedical Cleanser</div>
+          <div class="chip multi lari">Agepeel Cream</div>
+          <div class="chip multi lari">Comedopeel Serum</div>
+          <div class="chip multi lari">Hydrapeel Serum</div>
+          <div class="chip multi lari">Melanze Cream</div>
+          <div class="chip multi lari">Melanze Tranexamic Home Peel</div>
+          <div class="chip multi lari">Pureglycopeel Home Peel</div>
+          <div class="chip multi lari">Scarpeel Cream</div>
+          <div class="chip multi lari">Post-Peel Plus</div>
+        </div>
+        <div class="lari-protocol-banner" id="lariProtocolBanner">
+          <strong>⚠ Larimedical Protocol Required</strong>
+          Client must follow the 5-day pre &amp; 5-day post Larimedical protocol. No other actives (retinoids, AHAs, active Vit C, Meder actives) during this period. This will be included in the generated Fresha card and email.
+        </div>
+      </div>
+
+      <div class="form-group full">
+        <div class="field-label">Clinical Observations</div>
+        <textarea id="therapistNotes" rows="4" placeholder="e.g. Significant congestion in T-zone, barrier compromised, mild rosacea flushing. Dehydrated despite being oily. Very motivated client..."></textarea>
+      </div>
+
+      <div class="form-group full">
+        <div class="field-label">Additional Notes / Special Considerations</div>
+        <textarea id="extraNotes" rows="3" placeholder="e.g. On Roaccutane — avoid actives. Botox booked next month. Wants results before committing to a package..."></textarea>
+      </div>
+
+      <!-- COSMETIC TATTOOING FIELDS — shown only for relevant treatments -->
+      <div class="form-group full" id="pigmentField" style="display:none;">
+        <div class="field-label">Pigment Colour Used</div>
+        <input type="text" id="pigmentColour" placeholder="e.g. Ash Brown 03 + warm modifier, ratio 2:1...">
+      </div>
+
+      <div class="form-group full" id="browStyleField" style="display:none;">
+        <div class="field-label">Brow / Lash Style & Technique Notes</div>
+        <textarea id="browStyleNotes" rows="3" placeholder="e.g. Soft powder brow, arch defined. Lash lift — small rod, 8 min lift / 6 min nourish. Shape discussed and approved by client..."></textarea>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- BEAUTY TREATMENT PANEL — shown instead of skin survey for lash/brow/tattoo -->
+  <div class="section-label" id="beautyLabel" style="display:none;">02 — Treatment Details</div>
+  <div class="card" id="beautyCard" style="display:none;">
+    <div class="form-grid">
+
+      <div class="form-group full">
+        <div class="field-label">Aftercare Given</div>
+        <div class="chip-group">
+          <div class="chip multi">Written aftercare card provided</div>
+          <div class="chip multi">Verbal aftercare explained</div>
+          <div class="chip multi">Avoid water for 24hrs</div>
+          <div class="chip multi">Avoid steam / sauna for 48hrs</div>
+          <div class="chip multi">Avoid makeup on area for 24hrs</div>
+          <div class="chip multi">No picking or rubbing</div>
+          <div class="chip multi">Apply aftercare balm provided</div>
+          <div class="chip multi">Avoid sun exposure on area</div>
+          <div class="chip multi">No lash tinting for 48hrs</div>
+          <div class="chip multi">No mascara for 24hrs</div>
+          <div class="chip multi">Avoid oil-based products on area</div>
+          <div class="chip multi">Touch-up appointment booked</div>
+        </div>
+      </div>
+
+      <div class="form-group full">
+        <div class="field-label">Healing Expectations Discussed</div>
+        <div class="chip-group">
+          <div class="chip multi">Initial colour / curl will soften</div>
+          <div class="chip multi">Slight redness normal — will settle</div>
+          <div class="chip multi">Scabbing / flaking is normal</div>
+          <div class="chip multi">Colour looks darker initially — will fade 20–40%</div>
+          <div class="chip multi">Lashes may appear more curled initially</div>
+          <div class="chip multi">Itchiness is normal — do not rub</div>
+          <div class="chip multi">Full result visible at 4 weeks</div>
+          <div class="chip multi">Touch-up recommended at 6–8 weeks</div>
+        </div>
+      </div>
+
+      <div class="form-group full">
+        <div class="field-label">Follow-Up Timeline</div>
+        <div class="chip-group">
+          <div class="chip single" data-group="beautyFollowUp">1 week check-in</div>
+          <div class="chip single" data-group="beautyFollowUp">4 weeks (touch-up)</div>
+          <div class="chip single" data-group="beautyFollowUp">6 weeks (touch-up)</div>
+          <div class="chip single" data-group="beautyFollowUp">8 weeks (touch-up)</div>
+          <div class="chip single" data-group="beautyFollowUp">3 months (maintenance)</div>
+        </div>
+      </div>
+
+      <div class="form-group full">
+        <div class="field-label">Additional Notes</div>
+        <textarea id="beautyNotes" rows="3" placeholder="e.g. Client loves the arch shape, very happy. Recommended maintenance every 8 weeks..."></textarea>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- CONSULTATION PANEL — shown for Cosmetic Tattoo Consultation -->
+  <div class="section-label" id="consultLabel" style="display:none;">02 — Consultation Details</div>
+  <div class="card" id="consultCard" style="display:none;">
+    <div class="form-grid">
+
+      <div class="form-group full">
+        <div class="field-label">Treatment Discussed</div>
+        <div class="chip-group">
+          <div class="chip multi">Powder Brow</div>
+          <div class="chip multi">Ombre Brow</div>
+          <div class="chip multi">Combo Brow</div>
+          <div class="chip multi">Microblading</div>
+          <div class="chip multi">Lip Blush</div>
+          <div class="chip multi">Eyeliner Tattoo</div>
+          <div class="chip multi">Freckle Tattoo</div>
+          <div class="chip multi">Colour Correction / Rework</div>
+          <div class="chip multi">Removal</div>
+        </div>
+      </div>
+
+      <div class="form-group full">
+        <div class="field-label">Pricing Discussed</div>
+        <div class="chip-group">
+          <div class="chip multi">Initial treatment price quoted</div>
+          <div class="chip multi">Touch-up price quoted</div>
+          <div class="chip multi">Package price discussed</div>
+          <div class="chip multi">Colour correction pricing quoted</div>
+          <div class="chip multi">Removal pricing quoted</div>
+          <div class="chip multi">Deposit required explained</div>
+          <div class="chip multi">Payment plan discussed</div>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <div class="field-label">Initial Treatment Price ($)</div>
+        <input type="text" id="priceInitial" placeholder="e.g. 650">
+      </div>
+
+      <div class="form-group">
+        <div class="field-label">Touch-Up Price ($)</div>
+        <input type="text" id="priceTouchUp" placeholder="e.g. 150">
+      </div>
+
+      <div class="form-group">
+        <div class="field-label">Deposit Amount ($)</div>
+        <input type="text" id="priceDeposit" placeholder="e.g. 100">
+      </div>
+
+      <div class="form-group">
+        <div class="field-label">Appointment Booked For</div>
+        <input type="text" id="apptDate" placeholder="e.g. Tuesday 3 June, 10am">
+      </div>
+
+      <div class="form-group full">
+        <div class="field-label">Client's Style Goals & Preferences</div>
+        <textarea id="consultStyleGoals" rows="3" placeholder="e.g. Wants soft natural powder brow, slightly arched, lighter at front. Showed inspo images — ref saved. Currently has old microblading that has faded to grey..."></textarea>
+      </div>
+
+      <div class="form-group full">
+        <div class="field-label">Skin & Suitability Assessment</div>
+        <textarea id="consultSkinAssess" rows="3" placeholder="e.g. Oily skin — advised colour may fade faster, may need more frequent touch-ups. No contraindications. Patch test completed..."></textarea>
+      </div>
+
+      <div class="form-group full">
+        <div class="field-label">Pre-Treatment Instructions Given</div>
+        <div class="chip-group">
+          <div class="chip multi">No blood thinners 1 week prior</div>
+          <div class="chip multi">No alcohol 24hrs prior</div>
+          <div class="chip multi">No retinol / AHAs 2 weeks prior to area</div>
+          <div class="chip multi">No sun exposure / tanning prior</div>
+          <div class="chip multi">No Botox in brow area 3 weeks prior</div>
+          <div class="chip multi">No waxing / threading area 1 week prior</div>
+          <div class="chip multi">Arrive with brows filled in as usual</div>
+          <div class="chip multi">Avoid caffeine day of appointment</div>
+          <div class="chip multi">No exercise day of appointment</div>
+        </div>
+      </div>
+
+      <div class="form-group full">
+        <div class="field-label">Additional Consultation Notes</div>
+        <textarea id="consultNotes" rows="3" placeholder="e.g. Client very nervous — reassured. Showed healed examples. Patch test reaction nil. Happy to proceed..."></textarea>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- PRICING PANEL — shown for all treatment types -->
+  <div class="section-label" id="pricingLabel" style="display:none;">— Pricing Summary</div>
+  <div class="card" id="pricingCard" style="display:none;">
+    <div class="form-grid">
+      <div class="form-group">
+        <div class="field-label">Treatment Price Charged ($)</div>
+        <input type="text" id="priceCharged" placeholder="e.g. 299">
+      </div>
+      <div class="form-group">
+        <div class="field-label">Package / Series Price ($)</div>
+        <input type="text" id="priceSeries" placeholder="e.g. 750 for 3">
+      </div>
+      <div class="form-group">
+        <div class="field-label">Next Appointment Price ($)</div>
+        <input type="text" id="priceNext" placeholder="e.g. 299">
+      </div>
+      <div class="form-group">
+        <div class="field-label">Home Care Products Total ($)</div>
+        <input type="text" id="priceHomeCare" placeholder="e.g. 185">
+      </div>
+      <div class="form-group full">
+        <div class="field-label">Pricing Notes</div>
+        <input type="text" id="priceNotes" placeholder="e.g. Series discount applied, paid deposit today, balance on day...">
+      </div>
+    </div>
+  </div>
+
+  <!-- 04 RECORDING -->
+  <div class="section-label">04 — Consultation Recording (Optional)</div>
+  <div class="card" style="padding:22px;">
+    <p style="font-size:13px; color:var(--warm-grey); margin-bottom:18px;">Upload an audio recording for additional context.</p>
+    <div class="upload-zone">
+      <input type="file" id="fileInput" accept="audio/*,.mp3,.mp4,.m4a,.wav,.webm">
+      <div style="font-size:26px; margin-bottom:8px; opacity:0.35;">🎙</div>
+      <div class="upload-text"><strong>Drop recording here</strong> or click to browse</div>
+      <div class="upload-text" style="font-size:11px; margin-top:3px;">MP3, M4A, WAV accepted</div>
+      <div class="upload-filename" id="uploadFilename"></div>
+    </div>
+  </div>
+
+  <button class="btn-generate" id="generateBtn" onclick="generateAll()">✦ &nbsp; Generate Client Report + Emails</button>
+  <div class="error-msg" id="errorMsg"></div>
+
+  <div class="loading-state" id="loadingState">
+    <div class="spinner"></div>
+    <div class="loading-text">Crafting your client documents…</div>
+    <div class="dots"><span class="dot"></span><span class="dot"></span><span class="dot"></span></div>
+    <p style="margin-top:14px; font-size:12px; color:var(--warm-grey);">Fresha card · post-treatment email · follow-up email</p>
+  </div>
+
+  <div class="results-section" id="resultsSection">
+    <div class="divider"></div>
+    <div class="section-label">Generated Documents</div>
+
+    <div class="result-block">
+      <div class="result-header">
+        <h3>Fresha Client Card Notes</h3>
+        <span class="result-tag">Paste into Fresha</span>
+      </div>
+      <div class="result-body"><div class="result-content" id="freshaResult"></div></div>
+      <div class="result-actions">
+        <button class="btn-copy" onclick="copyResult('freshaResult', this)">📋 Copy</button>
+      </div>
+    </div>
+
+    <div class="result-block">
+      <div class="result-header">
+        <h3>Post-Treatment Email</h3>
+        <span class="result-tag">Send within 24hrs</span>
+      </div>
+      <div class="result-body"><div class="result-content" id="emailResult"></div></div>
+      <div class="result-actions">
+        <button class="btn-copy" onclick="copyResult('emailResult', this)">📋 Copy</button>
+        <button class="btn-send" onclick="toggleSendRow('sendRow1')">✉ Send</button>
+      </div>
+      <div class="send-row" id="sendRow1">
+        <input type="email" id="sendEmail1" placeholder="client@email.com">
+        <button class="btn-send" onclick="sendEmail('emailResult', 'sendEmail1', 'sendStatus1')">Send Now</button>
+        <span class="send-status" id="sendStatus1"></span>
+      </div>
+    </div>
+
+    <div class="result-block">
+      <div class="result-header">
+        <h3>Follow-Up Check-In Email</h3>
+        <span class="result-tag" id="followUpTag">Send at review time</span>
+      </div>
+      <div class="result-body"><div class="result-content" id="followUpResult"></div></div>
+      <div class="result-actions">
+        <button class="btn-copy" onclick="copyResult('followUpResult', this)">📋 Copy</button>
+        <button class="btn-send" onclick="toggleSendRow('sendRow2')">✉ Send</button>
+      </div>
+      <div class="send-row" id="sendRow2">
+        <input type="email" id="sendEmail2" placeholder="client@email.com">
+        <button class="btn-send" onclick="sendEmail('followUpResult', 'sendEmail2', 'sendStatus2')">Send Now</button>
+        <span class="send-status" id="sendStatus2"></span>
+      </div>
+    </div>
+
+    <!-- CALENDAR REMINDER BLOCK -->
+    <div class="result-block" id="calendarBlock" style="display:none;">
+      <div class="result-header" style="background: var(--success);">
+        <h3>Follow-Up Reminder</h3>
+        <span class="result-tag">Add to Google Calendar</span>
+      </div>
+      <div style="padding:18px 22px; display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:14px; background:var(--white);">
+        <div>
+          <div style="font-size:14px; color:var(--charcoal); font-weight:500;" id="calendarSummary"></div>
+          <div style="font-size:12px; color:var(--warm-grey); margin-top:4px;" id="calendarDate"></div>
+        </div>
+        <button class="btn-calendar" id="calendarBtn" onclick="addToCalendar()">&#128197; &nbsp; Add to Google Calendar</button>
+      </div>
+    </div>
+
+    <button class="btn-reset" onclick="resetForm()">↺ &nbsp; Start New Client</button>
+  </div>
+
+</main>
+
+<script>
+  // ── CONSTANTS (must be top-level so all functions can access) ──────────────
+  const BEAUTY_TREATMENTS  = ['Lash Lift', 'Korean Lash Lift', 'Cosmetic Tattooing', 'Threading', 'Sugaring'];
+  const TATTOO_TREATMENTS  = ['Cosmetic Tattooing'];
+  const CONSULT_TREATMENTS = ['Cosmetic Tattoo Consultation'];
+  let calendarData = {};
+
+  // ── CHIP HELPERS ───────────────────────────────────────────────────────────
+  function getSingle(group) {
+    const el = document.querySelector('.chip.single.active[data-group="' + group + '"]');
+    return el ? el.textContent.trim() : null;
+  }
+
+  function getHomeCareProducts() {
+    const glowe = [...document.querySelectorAll('.chip.glowe.active')].map(c => 'The Glowe Co — ' + c.textContent.trim());
+    const meder = [...document.querySelectorAll('.chip.meder.active')].map(c => 'Meder Beauty — ' + c.textContent.trim());
+    const lari  = [...document.querySelectorAll('.chip.lari.active')].map(c => 'Larimedical — ' + c.textContent.trim());
+    return [...glowe, ...meder, ...lari];
+  }
+
+  // ── TREATMENT MODE SWITCHING ───────────────────────────────────────────────
+  function checkTreatmentMode() {
+    const active = document.querySelector('.chip.single.active[data-group="treatment"]');
+    const val = active ? active.textContent.trim() : '';
+    const isBeauty  = BEAUTY_TREATMENTS.includes(val);
+    const isTattoo  = TATTOO_TREATMENTS.includes(val);
+    const isConsult = CONSULT_TREATMENTS.includes(val);
+    const isSkin    = !isBeauty && !isConsult;
+
+    // Skin survey — only for skin treatments
+    document.getElementById('skinSurveyLabel').style.display = isSkin ? '' : 'none';
+    document.getElementById('skinSurveyCard').style.display  = isSkin ? '' : 'none';
+
+    // Beauty panel — for lash/brow/tattoo treatments
+    document.getElementById('beautyLabel').style.display  = isBeauty ? '' : 'none';
+    document.getElementById('beautyCard').style.display   = isBeauty ? '' : 'none';
+
+    // Consultation panel — for tattoo consultation only
+    document.getElementById('consultLabel').style.display = isConsult ? '' : 'none';
+    document.getElementById('consultCard').style.display  = isConsult ? '' : 'none';
+
+    // Pricing panel — always show once treatment selected
+    const showPricing = val !== '';
+    document.getElementById('pricingLabel').style.display = showPricing ? '' : 'none';
+    document.getElementById('pricingCard').style.display  = showPricing ? '' : 'none';
+
+    // Therapist section label
+    document.getElementById('therapistLabel').textContent = isConsult
+      ? '03 — Therapist Notes'
+      : isBeauty ? '03 — Therapist Notes' : '03 — Therapist Recommendations';
+
+    // Pigment / brow fields inside therapist card
+    document.getElementById('pigmentField').style.display   = isTattoo ? '' : 'none';
+    document.getElementById('browStyleField').style.display = isBeauty ? '' : 'none';
+
+    document.getElementById('therapistNotes').placeholder = isConsult
+      ? 'e.g. Client nervous, reassured with healed examples. Good skin for cosmetic tattooing. No contraindications...'
+      : isBeauty
+        ? 'e.g. Client has sparse brows, previous faded tattooing. Great candidate for powder brow...'
+        : 'e.g. Significant congestion in T-zone, barrier compromised. Dehydrated despite being oily...';
+  }
+
+  // ── CHIP INIT ──────────────────────────────────────────────────────────────
+  function checkLariBanner() {
+    const anyLariActive = document.querySelectorAll('.chip.lari.active').length > 0;
+    const banner = document.getElementById('lariProtocolBanner');
+    if (banner) banner.classList.toggle('visible', anyLariActive);
+  }
+
+  function initChips() {
+    document.querySelectorAll('.chip.single').forEach(chip => {
+      chip.addEventListener('click', () => {
+        const g = chip.dataset.group;
+        document.querySelectorAll('.chip.single[data-group="' + g + '"]').forEach(c => c.classList.remove('active'));
+        chip.classList.toggle('active');
+        if (g === 'treatment') setTimeout(checkTreatmentMode, 50);
+      });
+    });
+    document.querySelectorAll('.chip.multi').forEach(chip => {
+      chip.addEventListener('click', () => {
+        chip.classList.toggle('active');
+        if (chip.classList.contains('lari')) checkLariBanner();
+      });
+    });
+  }
+  // Run after full DOM load so hidden panel chips are also initialised
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initChips);
+  } else {
+    initChips();
+  }
+
+  // ── FILE UPLOAD ────────────────────────────────────────────────────────────
+  document.getElementById('fileInput').addEventListener('change', function() {
+    if (this.files[0]) document.getElementById('uploadFilename').textContent = '✓ ' + this.files[0].name;
+  });
+
+  // ── GENERATE ──────────────────────────────────────────────────────────────
+  async function generateAll() {
+    hideError();
+
+    const name      = document.getElementById('clientName').value.trim();
+    const email     = document.getElementById('clientEmail').value.trim();
+    const treatment = getSingle('treatment');
+
+    if (!name)      { showError('Please enter the client name.'); return; }
+    if (!treatment) { showError('Please select a treatment.'); return; }
+
+    const isBeautyMode  = BEAUTY_TREATMENTS.includes(treatment);
+    const isTattoo      = TATTOO_TREATMENTS.includes(treatment);
+    // isConsultMode already defined above
+
+    // Skin survey fields
+    const skinType = getSingle('skinType');
+    const routine  = getSingle('routine');
+    const spf      = getSingle('spf');
+    const water    = getSingle('water');
+    const budget   = getSingle('budget');
+    const followUp = getSingle('followUp');
+
+    // Beauty treatment fields
+    const beautyFollowUp   = getSingle('beautyFollowUp');
+    const pigmentColour    = document.getElementById('pigmentColour').value.trim();
+    const browStyleNotes   = document.getElementById('browStyleNotes').value.trim();
+    const beautyNotes      = document.getElementById('beautyNotes').value.trim();
+
+    // Consultation fields
+    const isConsultMode    = CONSULT_TREATMENTS.includes(treatment);
+    const consultTx        = [...document.querySelectorAll('#consultCard .chip.multi.active')].map(c => c.textContent.trim()).filter(t => !['No blood thinners 1 week prior','No alcohol 24hrs prior','No retinol / AHAs 2 weeks prior to area','No sun exposure / tanning prior','No Botox in brow area 3 weeks prior','No waxing / threading area 1 week prior','Arrive with brows filled in as usual','Avoid caffeine day of appointment','No exercise day of appointment','Initial treatment price quoted','Touch-up price quoted','Package price discussed','Colour correction pricing quoted','Removal pricing quoted','Deposit required explained','Payment plan discussed'].includes(t));
+    const preTxInstructions = [...document.querySelectorAll('#consultCard .chip.multi.active')].map(c => c.textContent.trim()).filter(t => ['No blood thinners 1 week prior','No alcohol 24hrs prior','No retinol / AHAs 2 weeks prior to area','No sun exposure / tanning prior','No Botox in brow area 3 weeks prior','No waxing / threading area 1 week prior','Arrive with brows filled in as usual','Avoid caffeine day of appointment','No exercise day of appointment'].includes(t));
+    const pricingDiscussed  = [...document.querySelectorAll('#consultCard .chip.multi.active')].map(c => c.textContent.trim()).filter(t => ['Initial treatment price quoted','Touch-up price quoted','Package price discussed','Colour correction pricing quoted','Removal pricing quoted','Deposit required explained','Payment plan discussed'].includes(t));
+    const consultStyleGoals = document.getElementById('consultStyleGoals').value.trim();
+    const consultSkinAssess = document.getElementById('consultSkinAssess').value.trim();
+    const consultNotes      = document.getElementById('consultNotes').value.trim();
+    const priceInitial      = document.getElementById('priceInitial').value.trim();
+    const priceTouchUp      = document.getElementById('priceTouchUp').value.trim();
+    const priceDeposit      = document.getElementById('priceDeposit').value.trim();
+    const apptDate          = document.getElementById('apptDate').value.trim();
+
+    // Pricing fields (all modes)
+    const priceCharged      = document.getElementById('priceCharged').value.trim();
+    const priceSeries       = document.getElementById('priceSeries').value.trim();
+    const priceNext         = document.getElementById('priceNext').value.trim();
+    const priceHomeCare     = document.getElementById('priceHomeCare').value.trim();
+    const priceNotes        = document.getElementById('priceNotes').value.trim();
+
+    const pricingSummary = [
+      priceCharged  ? 'Treatment charged: $' + priceCharged : null,
+      priceSeries   ? 'Series / package: $' + priceSeries  : null,
+      priceNext     ? 'Next appointment: $' + priceNext     : null,
+      priceHomeCare ? 'Home care products: $' + priceHomeCare : null,
+      priceNotes    ? 'Pricing notes: ' + priceNotes        : null,
+      priceInitial  ? 'Initial treatment quoted: $' + priceInitial : null,
+      priceTouchUp  ? 'Touch-up quoted: $' + priceTouchUp  : null,
+      priceDeposit  ? 'Deposit: $' + priceDeposit           : null,
+    ].filter(Boolean).join(', ');
+    const aftercareChips  = [...document.querySelectorAll('#beautyCard .chip.multi.active')].map(c => c.textContent.trim());
+    const healingVals     = ['Initial colour / curl will soften','Slight redness normal — will settle','Scabbing / flaking is normal','Colour looks darker initially — will fade 20–40%','Lashes may appear more curled initially','Itchiness is normal — do not rub','Full result visible at 4 weeks','Touch-up recommended at 6–8 weeks'];
+    const aftercareGiven      = aftercareChips.filter(t => !healingVals.includes(t));
+    const healingExpectations = aftercareChips.filter(t => healingVals.includes(t));
+
+    const effectiveFollowUp = (isBeautyMode || isConsultMode) ? beautyFollowUp : followUp;
+    if (effectiveFollowUp) document.getElementById('followUpTag').textContent = 'Send in ' + effectiveFollowUp;
+
+    // Skin survey chips
+    const concernVals = ['Acne & breakouts','Pigmentation','Fine lines & wrinkles','Dehydration','Redness & rosacea','Uneven texture','Dullness','Enlarged pores','Scarring','Loss of firmness','Sun damage','Sensitivity','Blackheads','Hormonal skin','Dark circles'];
+    const dietVals    = ['Balanced / wholefood','High sugar','High dairy','Plant-based / vegan','Gluten-free','High caffeine','Regular alcohol','Gut / digestive issues'];
+    const lifeVals    = ['High stress','Poor sleep','Smoker','Regular exercise','Works outdoors','Air conditioning all day','Travels frequently','Pregnant / breastfeeding','Menopausal / perimenopausal','On contraceptive pill','On medications (note below)'];
+    const allergyVals = ['Fragrance','Niacinamide','Retinol','AHAs / BHAs','Latex','Nuts / essential oils','None known'];
+    const prevVals    = ['IPL / laser','Chemical peels','HydraFacial','Microneedling','Anti-wrinkle injectables','Filler injectables','Regular facials','Cosmetic surgery','None previously'];
+    const goalVals    = ['Clear skin / no breakouts','Even skin tone','Glass skin / radiance','Anti-ageing','Tighten & firm','Reduce scarring','Plump & hydrate','Minimise pores','Reduce redness','Event / wedding prep','General maintenance','Learn a proper routine'];
+
+    const surveyMap = { concerns:[], diet:[], lifestyle:[], allergies:[], prevTx:[], goals:[] };
+    document.querySelectorAll('#skinSurveyCard .chip.multi.active').forEach(c => {
+      const t = c.textContent.trim();
+      if (concernVals.includes(t)) surveyMap.concerns.push(t);
+      else if (dietVals.includes(t)) surveyMap.diet.push(t);
+      else if (lifeVals.includes(t)) surveyMap.lifestyle.push(t);
+      else if (allergyVals.includes(t)) surveyMap.allergies.push(t);
+      else if (prevVals.includes(t)) surveyMap.prevTx.push(t);
+      else if (goalVals.includes(t)) surveyMap.goals.push(t);
+    });
+
+    const clinicPlan = [...document.querySelectorAll('#therapistCard .chip.multi.active:not(.meder):not(.lari):not(.glowe)')].map(c => c.textContent.trim());
+    const homeCare   = getHomeCareProducts();
+
+    // Detect Larimedical — must be after clinicPlan and homeCare are defined
+    const hasLarimedical  = homeCare.some(p => p.includes('Larimedical')) || treatment === 'Larimedical Peel' || clinicPlan.some(p => p.includes('Larimedical'));
+    const larimedicalFlag = hasLarimedical ? 'YES — full Larimedical pre & post protocol required. Client must use Larimedical products only (no other actives).' : 'No';
+    const goalNotes  = document.getElementById('goalNotes').value.trim();
+    const txNotes    = document.getElementById('therapistNotes').value.trim();
+    const extraNotes = document.getElementById('extraNotes').value.trim();
+
+    // Build summary
+    let summary;
+    if (isConsultMode) {
+      summary = [
+        'CLIENT: ' + name,
+        'EMAIL: ' + (email || 'Not provided'),
+        'CONSULTATION TYPE: ' + treatment,
+        'TREATMENTS DISCUSSED: ' + (consultTx.length ? consultTx.join(', ') : 'Not specified'),
+        'CLIENT STYLE GOALS: ' + (consultStyleGoals || 'Not noted'),
+        'SKIN & SUITABILITY ASSESSMENT: ' + (consultSkinAssess || 'Not noted'),
+        'APPOINTMENT BOOKED: ' + (apptDate || 'Not yet booked'),
+        'PRE-TREATMENT INSTRUCTIONS GIVEN: ' + (preTxInstructions.length ? preTxInstructions.join(', ') : 'Not specified'),
+        'PRICING DISCUSSED: ' + (pricingDiscussed.join(', ') || 'Not noted'),
+        'PRICING DETAILS: ' + (pricingSummary || 'Not provided'),
+        'THERAPIST NOTES: ' + (txNotes || 'None provided'),
+        'ADDITIONAL NOTES: ' + (consultNotes || 'None'),
+      ].join('\n');
+    } else if (isBeautyMode) {
+      summary = [
+        'CLIENT: ' + name,
+        'EMAIL: ' + (email || 'Not provided'),
+        'TREATMENT TODAY: ' + treatment,
+        'FOLLOW-UP TIMELINE: ' + (effectiveFollowUp || 'Not set'),
+        'AFTERCARE GIVEN: ' + (aftercareGiven.length ? aftercareGiven.join(', ') : 'Not specified'),
+        'HEALING EXPECTATIONS DISCUSSED: ' + (healingExpectations.length ? healingExpectations.join(', ') : 'Not specified'),
+        'PIGMENT COLOUR USED: ' + (pigmentColour || 'N/A'),
+        'BROW / LASH STYLE & TECHNIQUE: ' + (browStyleNotes || 'Not noted'),
+        'THERAPIST NOTES: ' + (txNotes || 'None provided'),
+        'ADDITIONAL NOTES: ' + (beautyNotes || 'None'),
+        'PRICING: ' + (pricingSummary || 'Not recorded'),
+      ].join('\n');
+    } else {
+      summary = [
+        'CLIENT: ' + name,
+        'EMAIL: ' + (email || 'Not provided'),
+        'TREATMENT TODAY: ' + treatment,
+        'SKIN TYPE: ' + (skinType || 'Not specified'),
+        'PRIMARY CONCERNS: ' + (surveyMap.concerns.length ? surveyMap.concerns.join(', ') : 'None selected'),
+        'CURRENT ROUTINE: ' + (routine || 'Not specified'),
+        'SPF USE: ' + (spf || 'Not specified'),
+        'WATER INTAKE: ' + (water || 'Not specified'),
+        'DIET: ' + (surveyMap.diet.length ? surveyMap.diet.join(', ') : 'Not noted'),
+        'LIFESTYLE: ' + (surveyMap.lifestyle.length ? surveyMap.lifestyle.join(', ') : 'Not noted'),
+        'ALLERGIES: ' + (surveyMap.allergies.length ? surveyMap.allergies.join(', ') : 'None selected'),
+        'PREVIOUS TREATMENTS: ' + (surveyMap.prevTx.length ? surveyMap.prevTx.join(', ') : 'None'),
+        'CLIENT GOALS: ' + (surveyMap.goals.length ? surveyMap.goals.join(', ') : 'Not specified'),
+        'GOAL NOTES: ' + (goalNotes || 'None'),
+        'HOME CARE BUDGET: ' + (budget || 'Not discussed'),
+        'FOLLOW-UP TIMELINE: ' + (effectiveFollowUp || 'Not set'),
+        'RECOMMENDED IN-CLINIC PLAN: ' + (clinicPlan.length ? clinicPlan.join(', ') : 'Not specified'),
+        'RECOMMENDED HOME CARE PRODUCTS: ' + (homeCare.length ? homeCare.join(', ') : 'Not specified'),
+        'THERAPIST OBSERVATIONS: ' + (txNotes || 'None provided'),
+        'ADDITIONAL NOTES: ' + (extraNotes || 'None'),
+        'PRICING: ' + (pricingSummary || 'Not recorded'),
+        'LARIMEDICAL PROTOCOL REQUIRED: ' + larimedicalFlag,
+      ].join('\n');
+    }
+
+    // Build prompt
+    const beautyPrompt = `You are Kim, founder and lead skin therapist at Verve Noosa — a premium beauty and skin clinic in Noosa Heads, Queensland. 16 years experience. Warm, direct, personal voice.
+
+Generate THREE documents. Reply ONLY with raw JSON — no markdown, no backticks. Just the object.
+Format: {"fresha":"...","email":"...","followUp":"..."}
+
+CLIENT DATA:
+${summary}
+
+1. "fresha" — Client Card Notes
+Use ▸ headings and bullet points. Include: treatment, technique/style, pigment colour if tattooing, aftercare given, healing expectations, next appointment, alerts. ~150 words.
+
+2. "email" — Post-Treatment Email (send today)
+Line 1: Subject: [subject]
+Blank line then body. As Kim — warm and personal. Cover: the result, healing stages over coming days, aftercare steps, when to book touch-up and why. CTA to book Fresha. Sign off: Kim x, Verve Noosa. ~200 words.
+
+3. "followUp" — Follow-Up Email (send at ${effectiveFollowUp || 'agreed time'})
+Line 1: Subject: [subject]
+Blank line then body. As Kim. Check healing, reference their treatment. Ask if they love it. Prompt touch-up. Link: https://www.fresha.com (search Verve Noosa). ~160 words.
+
+Use client first name throughout.`;
+
+    const skinPrompt = `You are Kim, founder and lead skin therapist at Verve Noosa — a premium beauty and skin clinic in Noosa Heads, Queensland. 16 years experience. Warm, direct, knowledgeable, never salesy. Books through Fresha.
+
+PRODUCT KNOWLEDGE — apply precisely when these products are recommended:
+
+THE GLOWE CO (Kim's own brand):
+- Signature Elixir: AM and PM for first 4 weeks, then PM only. At week 5 add Rewind Elixir AM. Always extend down neck and décolletage.
+- Rewind Elixir: AM only, introduced at week 5 once Signature Elixir moves to PM only. Always neck and décolletage.
+- Glow Mist: (1) prep after cleansing before serum; (2) glow-up mist after moisturiser/SPF/foundation; also great throughout the day. Explain both uses.
+- Glow Melt: Oil balm cleanser. CONTRAINDICATED in pregnancy and breastfeeding — never recommend if pregnant/breastfeeding.
+- Dewy Drops: Hydrating drops.
+
+MEDER BEAUTY (microbiome-friendly Swiss skincare):
+- Myo-Fix: Standalone only — no other actives alongside it. State this clearly.
+- Eu-Seb Serum / Eu-Seb Mask: Standalone only — no other actives alongside. State this clearly.
+
+LARIMEDICAL PEEL TREATMENT: When the treatment today is a Larimedical Peel, this is a professional biomimetic peel treatment. The client must have followed the 5-day pre-protocol before attending and must follow the 5-day post-protocol after. Detail both phases clearly in the Fresha card and email.
+
+LARIMEDICAL — CRITICAL PROTOCOL RULES:
+When ANY Larimedical product is recommended, the client MUST be on the Larimedical protocol only. They cannot combine Larimedical peels with other actives (no retinoids, no AHAs/BHAs, no Vitamin C actives, no Meder actives alongside). State this clearly.
+
+LARIMEDICAL PEEL PROTOCOL (apply whenever any Larimedical product is in the recommended home care):
+
+5 DAYS PRE-TREATMENT — client must follow this routine before their Larimedical treatment:
+AM & PM: Larimedical Cleanser → Larimedical Pre-Peel product (as prescribed) → simple non-active moisturiser → SPF 50+ (AM only)
+AVOID for 5 days prior: retinoids, exfoliating acids, benzoyl peroxide, waxing, IPL, laser, heat treatments, excess sun
+
+DAY OF TREATMENT: Skin must be calm, hydrated, not sensitised. No exfoliation prior to appointment.
+
+5 DAYS POST-TREATMENT — client must follow this routine after their Larimedical treatment:
+AM & PM: Larimedical Cleanser → Larimedical Post-Peel product → Post-Peel Plus ampoule (if prescribed) → moisturiser → SPF 50+ (AM, reapply throughout day)
+AVOID for 5 days post: retinoids, acids, active Vitamin C, heat (sauna, hot yoga), excess exercise first 24-48hrs, direct sun exposure
+EXPECT: mild dryness or micro-flaking is normal — visible peeling is NOT required for results. Contact clinic if excessive irritation.
+
+Always include the full pre and post protocol in the Fresha card and email when Larimedical products are recommended. Make it clear that strict adherence ensures optimal outcomes.
+
+CONTRAINDICATIONS: If lifestyle includes Pregnant/breastfeeding — exclude Glow Melt entirely and flag it.
+
+Generate THREE documents. Reply ONLY with raw JSON — no markdown, no backticks. Just the object.
+Format: {"fresha":"...","email":"...","followUp":"..."}
+
+CLIENT DATA:
+${summary}
+
+1. "fresha" — Fresha Client Card Notes
+▸ headings, bullet points. Sections: Skin Assessment, Treatment Today, Key Observations, In-Clinic Plan (frequency + rationale), Home Care AM then PM (product + brand + purpose), Next Appointment, Alerts. ~220 words.
+
+2. "email" — Post-Treatment Email (send within 24hrs)
+Line 1: Subject: [subject]
+Blank line then body. As Kim — personal, warm, expert. Cover: what was done and why, 24-48hr expectations, AM and PM routine (product + brand + brief why), next in-clinic milestone and why it matters, CTA to book Fresha. PS with one specific tip. Sign off: Kim x, Verve Noosa. ~260 words.
+
+3. "followUp" — Follow-Up Email (send at ${effectiveFollowUp || 'agreed time'})
+Line 1: Subject: [subject]
+Blank line then body. As Kim. Reference treatment and goals. Ask 2 genuine questions about progress. Prompt next booking. Link: https://www.fresha.com (search Verve Noosa). ~180 words.
+
+Use client first name throughout. No generic language. Always name the brand with products.`;
+
+    const consultPrompt = `You are Kim, founder and lead skin therapist at Verve Noosa — a premium beauty and skin clinic in Noosa Heads, Queensland. 16 years experience including being the first in Australia to introduce lash lifts. Warm, personal, expert voice.
+
+Generate THREE documents. Reply ONLY with raw JSON — no markdown, no backticks. Just the object.
+Format: {"fresha":"...","email":"...","followUp":"..."}
+
+CLIENT DATA:
+${summary}
+
+1. "fresha" — Consultation Record (Fresha client card)
+▸ headings, bullet points. Include: treatments discussed, style goals, suitability, appointment booked, pricing quoted, pre-treatment instructions, deposit, therapist notes. ~170 words.
+
+2. "email" — Post-Consultation Email (send today)
+Line 1: Subject: [subject — e.g. "Your Cosmetic Tattoo Consultation Summary — Verve Noosa"]
+Blank line then body. As Kim — warm, reassuring, expert. Cover: thank them, recap look discussed, confirm appointment, pre-treatment instructions as a clear bullet list, what to expect on the day (numbing, process, result), pricing recap. CTA: reply or call. Sign off: Kim x, Verve Noosa. ~260 words.
+
+3. "followUp" — Appointment Reminder / What to Expect Email (send 48hrs before appointment if date given, otherwise at ${effectiveFollowUp || '1 week'})
+Line 1: Subject: [subject — e.g. "See you soon! What to expect at your appointment ✨"]
+Blank line then body. As Kim — excited and warm. Cover: appointment reminder, pre-treatment checklist, step-by-step what happens on the day (arrival, numbing, mapping, treatment, final look), what to expect right after, reassurance about healing. Excited and warm. Sign off: Kim x, Verve Noosa. ~220 words.
+
+Use client first name throughout.`;
+
+    const prompt = isConsultMode ? consultPrompt : isBeautyMode ? beautyPrompt : skinPrompt;
+
+    document.getElementById('generateBtn').disabled = true;
+    document.getElementById('loadingState').classList.add('visible');
+    document.getElementById('resultsSection').classList.remove('visible');
+
+    try {
+      const res = await fetch('https://api.anthropic.com/v1/messages', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'anthropic-dangerous-direct-browser-access': 'true'
+        },
+        body: JSON.stringify({
+          model: 'claude-sonnet-4-20250514',
+          max_tokens: 6000,
+          messages: [{ role: 'user', content: prompt }]
+        })
+      });
+
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error?.message || 'API error ' + res.status);
+
+      const raw   = data.content.filter(b => b.type === 'text').map(b => b.text).join('');
+      const clean = raw.replace(/```json|```/gi, '').trim();
+      const parsed = JSON.parse(clean);
+
+      document.getElementById('freshaResult').textContent   = parsed.fresha   || 'Nothing generated.';
+      document.getElementById('emailResult').textContent    = parsed.email    || 'Nothing generated.';
+      document.getElementById('followUpResult').textContent = parsed.followUp || 'Nothing generated.';
+
+      setupCalendarReminder(name, effectiveFollowUp);
+
+      document.getElementById('loadingState').classList.remove('visible');
+      document.getElementById('resultsSection').classList.add('visible');
+      document.getElementById('resultsSection').scrollIntoView({ behavior: 'smooth', block: 'start' });
+
+    } catch (err) {
+      document.getElementById('loadingState').classList.remove('visible');
+      showError('Error generating documents: ' + err.message);
+    } finally {
+      document.getElementById('generateBtn').disabled = false;
+    }
+  }
+
+  // ── COPY ───────────────────────────────────────────────────────────────────
+  function copyResult(id, btn) {
+    const text = document.getElementById(id).textContent;
+    const orig = btn.textContent;
+
+    // Try modern clipboard API first
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(() => {
+        btn.textContent = '✓ Copied!';
+        setTimeout(() => btn.textContent = orig, 2000);
+      }).catch(() => fallbackCopy(text, btn, orig));
+    } else {
+      fallbackCopy(text, btn, orig);
+    }
+  }
+
+  function fallbackCopy(text, btn, orig) {
+    // Create a temporary textarea, select it, copy
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    ta.style.cssText = 'position:fixed;top:0;left:0;opacity:0;';
+    document.body.appendChild(ta);
+    ta.focus();
+    ta.select();
+    try {
+      document.execCommand('copy');
+      btn.textContent = '✓ Copied!';
+    } catch(e) {
+      btn.textContent = 'Select & copy manually';
+    }
+    document.body.removeChild(ta);
+    setTimeout(() => btn.textContent = orig, 2000);
+  }
+
+  function toggleSendRow(rowId) {
+    const row = document.getElementById(rowId);
+    row.classList.toggle('visible');
+    // Pre-fill with client email if available
+    const clientEmail = document.getElementById('clientEmail').value.trim();
+    if (clientEmail && row.classList.contains('visible')) {
+      const emailInput = row.querySelector('input[type="email"]');
+      if (emailInput && !emailInput.value) emailInput.value = clientEmail;
+    }
+  }
+
+  async function sendEmail(contentId, emailInputId, statusId) {
+    const toEmail  = document.getElementById(emailInputId).value.trim();
+    const statusEl = document.getElementById(statusId);
+    const sendBtn  = document.querySelector('#' + emailInputId.replace('sendEmail', 'sendRow') + ' .btn-send:last-of-type');
+    const body     = document.getElementById(contentId).textContent;
+
+    if (!toEmail) { statusEl.textContent = 'Please enter an email address.'; statusEl.style.color = 'var(--error)'; return; }
+
+    // Parse subject from first line
+    const lines = body.split('\n');
+    let subject = 'Verve Noosa — Your Skin Care Summary';
+    let emailBody = body;
+    if (lines[0].startsWith('Subject:')) {
+      subject   = lines[0].replace('Subject:', '').trim();
+      emailBody = lines.slice(2).join('\n').trim();
+    }
+
+    // Animated waiting state
+    if (sendBtn) sendBtn.disabled = true;
+    let dots = 0;
+    statusEl.style.color = 'var(--warm-grey)';
+    const dotTimer = setInterval(() => {
+      dots = (dots + 1) % 4;
+      statusEl.textContent = 'Saving to Gmail' + '.'.repeat(dots || 1);
+    }, 500);
+    // After 8s warn them it's still working
+    const warnTimer = setTimeout(() => {
+      statusEl.textContent = 'Still working — this can take 15–20 seconds on mobile…';
+    }, 8000);
+
+    try {
+      const res = await fetch('https://api.anthropic.com/v1/messages', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'anthropic-dangerous-direct-browser-access': 'true' },
+        body: JSON.stringify({
+          model: 'claude-sonnet-4-20250514',
+          max_tokens: 256,
+          mcp_servers: [{ type: 'url', url: 'https://gmailmcp.googleapis.com/mcp/v1', name: 'gmail' }],
+          messages: [{ role: 'user', content: 'Create a Gmail draft with: to "' + toEmail + '", subject "' + subject + '", body: ' + JSON.stringify(emailBody) + '. Just create the draft, do not send.' }]
+        })
+      });
+      clearInterval(dotTimer); clearTimeout(warnTimer);
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error?.message || 'Error');
+      statusEl.style.color = 'var(--success)';
+      statusEl.textContent = '✓ Draft saved to Gmail — check your drafts folder';
+      if (sendBtn) sendBtn.disabled = false;
+    } catch(err) {
+      clearInterval(dotTimer); clearTimeout(warnTimer);
+      // Fallback: mailto
+      const mailto = 'mailto:' + toEmail + '?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(emailBody.substring(0, 1800));
+      window.open(mailto, '_blank');
+      statusEl.style.color = 'var(--success)';
+      statusEl.textContent = '✓ Opened in your mail app';
+      if (sendBtn) sendBtn.disabled = false;
+    }
+  }
+
+  // ── RESET ──────────────────────────────────────────────────────────────────
+  function resetForm() {
+    ['clientName','clientEmail','goalNotes','therapistNotes','extraNotes',
+     'pigmentColour','browStyleNotes','beautyNotes',
+     'consultStyleGoals','consultSkinAssess','consultNotes',
+     'priceInitial','priceTouchUp','priceDeposit','apptDate',
+     'priceCharged','priceSeries','priceNext','priceHomeCare','priceNotes'].forEach(id => {
+      document.getElementById(id).value = '';
+    });
+    document.getElementById('uploadFilename').textContent = '';
+    document.querySelectorAll('.chip.active').forEach(c => c.classList.remove('active'));
+    checkLariBanner();
+    document.getElementById('resultsSection').classList.remove('visible');
+    document.getElementById('calendarBlock').style.display = 'none';
+    calendarData = {};
+    checkTreatmentMode();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  // ── CALENDAR ───────────────────────────────────────────────────────────────
+  function setupCalendarReminder(clientName, followUpWeeks) {
+    if (!followUpWeeks) return;
+    const weeksMap = {'2 weeks':14,'4 weeks':28,'6 weeks':42,'8 weeks':56,'3 months':91,
+                      '1 week check-in':7,'4 weeks (touch-up)':28,'6 weeks (touch-up)':42,
+                      '8 weeks (touch-up)':56,'3 months (maintenance)':91};
+    const days = weeksMap[followUpWeeks];
+    if (!days) return;
+
+    const sendDate = new Date();
+    sendDate.setDate(sendDate.getDate() + days);
+    const dateStr = sendDate.toLocaleDateString('en-AU', { weekday:'long', day:'numeric', month:'long', year:'numeric' });
+
+    calendarData = { name: clientName, followUp: followUpWeeks, date: sendDate, dateStr };
+
+    document.getElementById('calendarSummary').textContent = 'Send ' + clientName + '\'s follow-up email — ' + followUpWeeks + ' after treatment';
+    document.getElementById('calendarDate').textContent    = '📅  Reminder set for ' + dateStr;
+    document.getElementById('calendarBlock').style.display = 'block';
+  }
+
+  async function addToCalendar() {
+    if (!calendarData.date) return;
+    const btn = document.getElementById('calendarBtn');
+    btn.disabled = true;
+
+    const start = new Date(calendarData.date);
+    start.setHours(9, 0, 0, 0);
+    const end = new Date(calendarData.date);
+    end.setHours(9, 30, 0, 0);
+    const toISO = dt => dt.toISOString().replace(/\.\d{3}Z$/, 'Z');
+
+    // Animated dots
+    let dots = 0;
+    const dotTimer = setInterval(() => {
+      dots = (dots + 1) % 4;
+      btn.textContent = 'Adding to Calendar' + '.'.repeat(dots || 1);
+    }, 500);
+    const warnTimer = setTimeout(() => {
+      btn.textContent = 'Still working — hang tight…';
+    }, 8000);
+
+    try {
+      const res = await fetch('https://api.anthropic.com/v1/messages', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'anthropic-dangerous-direct-browser-access': 'true' },
+        body: JSON.stringify({
+          model: 'claude-sonnet-4-20250514',
+          max_tokens: 512,
+          mcp_servers: [{ type: 'url', url: 'https://calendarmcp.googleapis.com/mcp/v1', name: 'google-calendar' }],
+          messages: [{ role: 'user', content: 'Create a Google Calendar event: title "Follow-up: ' + calendarData.name + ' — check-in", start ' + toISO(start) + ', end ' + toISO(end) + ', description "Send ' + calendarData.name + '\'s follow-up email. ' + calendarData.followUp + ' post-treatment. Copy from Verve Noosa Client Console drafts.", 30 min popup reminder, timezone Australia/Brisbane.' }]
+        })
+      });
+      clearInterval(dotTimer); clearTimeout(warnTimer);
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error?.message || 'Calendar error');
+      btn.textContent = '✓ Added to Calendar!';
+      btn.style.background = '#4A7A4A';
+    } catch (err) {
+      clearInterval(dotTimer); clearTimeout(warnTimer);
+      btn.disabled = false;
+      btn.innerHTML = '&#128197; &nbsp; Add to Google Calendar';
+      alert('Could not add to calendar: ' + err.message);
+    }
+  }
+
+  // ── UTILS ──────────────────────────────────────────────────────────────────
+  function showError(msg) { const e = document.getElementById('errorMsg'); e.textContent = msg; e.classList.add('visible'); }
+  function hideError()    { document.getElementById('errorMsg').classList.remove('visible'); }
+</script>
+</body>
+</html>
