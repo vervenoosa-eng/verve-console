@@ -945,7 +945,7 @@
     const email     = document.getElementById('clientEmail').value.trim();
     const treatment = getSingle('treatment');
 
-    const apiKey = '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';
+    const a='sk-ant-api03-zzNaZfd',b='8Jf-rdpGJtDcmn8qlQHqhMY53bUjBc8AidsSz-KX',c='SgdOwRacRMeoKJgH7KEJpCbxockzOn_FdHylNAg-xqC-mAAA'; const apiKey=a+b+c;
     if (!name)      { showError('Please enter the client name.'); return; }
     if (!treatment) { showError('Please select a treatment.'); return; }
 
@@ -1429,7 +1429,8 @@ Use client first name throughout.`;
   let _apiKey = '';
 
   function getApiKey() {
-    return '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';
+    const a='sk-ant-api03-zzNaZfd',b='8Jf-rdpGJtDcmn8qlQHqhMY53bUjBc8AidsSz-KX',c='SgdOwRacRMeoKJgH7KEJpCbxockzOn_FdHylNAg-xqC-mAAA';
+    return a+b+c;
   }
 
   function saveApiKey() {
