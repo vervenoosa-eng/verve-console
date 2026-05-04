@@ -237,8 +237,8 @@
   <div class="badge">Therapist Portal</div>
 </header>
 
-<!-- API KEY BANNER -->
-<div class="api-key-banner" id="apiKeyBanner">
+<!-- API KEY BANNER — hardcoded, banner hidden -->
+<div class="api-key-banner hidden" id="apiKeyBanner">
   <div>
     <div style="font-weight:500; margin-bottom:3px;">API Key Required</div>
     <div style="color:var(--warm-grey); font-size:11px;">Get yours free at <a href="https://console.anthropic.com" target="_blank" style="color:var(--accent-light);">console.anthropic.com</a> → API Keys</div>
@@ -945,7 +945,7 @@
     const email     = document.getElementById('clientEmail').value.trim();
     const treatment = getSingle('treatment');
 
-    if (!getApiKey()) { showError('⚠ API key required — enter your Anthropic API key in the bar at the top of the page, then try again.'); document.getElementById('apiKeyBanner').classList.remove('hidden'); document.getElementById('apiKeySet').classList.add('hidden'); window.scrollTo({top:0,behavior:\'smooth\'}); return; }
+    const apiKey = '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';
     if (!name)      { showError('Please enter the client name.'); return; }
     if (!treatment) { showError('Please select a treatment.'); return; }
 
@@ -1203,7 +1203,7 @@ Use client first name throughout.`;
         headers: {
           'Content-Type': 'application/json',
           'anthropic-dangerous-direct-browser-access': 'true',
-          'x-api-key': getApiKey()
+          'x-api-key': apiKey
         },
         body: JSON.stringify({
           model: 'claude-sonnet-4-20250514',
@@ -1429,23 +1429,17 @@ Use client first name throughout.`;
   let _apiKey = '';
 
   function getApiKey() {
-    if (_apiKey) return _apiKey;
-    // Try localStorage
-    try { _apiKey = localStorage.getItem('vn_api_key') || ''; } catch(e) { _apiKey = ''; }
-    return _apiKey;
+    return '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';
   }
 
   function saveApiKey() {
     const key = document.getElementById('apiKeyInput').value.trim();
-    if (!key.startsWith('sk-ant')) {
-      alert('That doesn\'t look right — your key should start with sk-ant-');
-      return;
-    }
+    if (!key) { alert('Please paste your API key first.'); return; }
     _apiKey = key;
     try { localStorage.setItem('vn_api_key', key); } catch(e) {}
     document.getElementById('apiKeyBanner').classList.add('hidden');
     document.getElementById('apiKeySet').classList.remove('hidden');
-    document.getElementById('apiKeyStatus').textContent = '✓ API Key saved — console ready';
+    document.getElementById('apiKeyStatus').textContent = '✓ API Key active — you can now generate reports';
   }
 
   function clearApiKey() {
